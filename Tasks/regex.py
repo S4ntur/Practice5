@@ -7,12 +7,12 @@ import re
 
 #2
 # a = input()
-# x = re.search(r"ab{2,3}$", a)
+# x = re.search(r"ab{2,3}", a)
 # print(x)
 
-#3
+# 3
 # a = input()
-# x = re.search(r"[a-z]+_[a-z]+$", a)
+# x = re.search(r"[a-z]+_[a-z]+", a)
 # print(x)
 
 #4
