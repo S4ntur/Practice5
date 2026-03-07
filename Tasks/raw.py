@@ -152,24 +152,18 @@ WEBKASSA.KZ
 """
 
 #1
-# prices = re.findall(r"Стоимость\s+(\d+(?: \d+)*,\d+)", receipt)
+# prices = re.findall(r"Стоимость\s+(\d+\s*\d*,\d+)", receipt)
 # print(*prices, sep='\n')
 
 #2
-# pattern = r"\d+\.\n(.*?)\n\d+,\d+\s+x"
-# raw_names = re.findall(pattern, receipt, re.DOTALL)
+# pattern = r"\d+\.\n([^\n,|\d+]+)"
+# names = re.findall(pattern, receipt)
 
-# clean_names = []
-# for name in raw_names:
-#     text = name.replace('\n', ' ').replace('[RX]-', '').strip()
-#     short_name = re.split(r',|\s\d', text)[0]
-#     clean_names.append(short_name.strip())
-
-# for name in clean_names:
-#     print(name)
+# for n in names:
+#     print(n.replace('[RX]-', '').strip())
 
 #3
-# total = re.findall(r"ИТОГО:\s+(\d+(?: \d+)*,\d+)", receipt)
+# total = re.findall(r"ИТОГО:\s+(\d+\s*\d*,\d+)", receipt)
 # print(*total)
 
 #4
@@ -181,36 +175,31 @@ WEBKASSA.KZ
 # print(*payment)
 
 #6
-# time = re.findall(r"Время:\s*(\d{2}\.\d{2}\.\d{4}\s+\d{2}:\d{2}:\d{2})", receipt)
-# payment = re.findall(r"Банковская карта|Наличными|Оплата картой", receipt)
-# total = re.findall(r"ИТОГО:\s+(\d{1,3}(?: \d{3})*,\d{2})", receipt)
+bin_match = re.search(r"БИН\s+(\d+)", receipt)
+time_match = re.search(r"Время:\s*(.+)", receipt)
+total_match = re.search(r"ИТОГО:\n([^\n]+)", receipt)
 
-# prices = re.findall(r"Стоимость\s+(\d{1,3}(?: \d{3})*,\d{2})", receipt)
+print("--- ОБЩАЯ ИНФОРМАЦИЯ ---")
+print(f"БИН:   {bin_match.group(1)}")
+print(f"Дата:  {time_match.group(1)}")
+print(f"Итого: {total_match.group(1).strip()}\n")
 
-# pattern = r"\d+\.\n(.*?)\n\d+,\d{3}\s+x"
-# raw_names = re.findall(pattern, receipt, re.DOTALL)
+print("--- СПИСОК ТОВАРОВ ---")
 
-# clean_names = []
-# for name in raw_names:
-#     text = name.replace('\n', ' ').replace('[RX]-', '').strip()
-#     short_name = re.split(r',|\s\d', text)[0]
-#     clean_names.append(short_name.strip())
+item_pattern = re.compile(
+    r"(\d+)\.\n"                          
+    r"([^\n]+)\n"                         
+    r"([\d\s,]+)\s*x\s*([\d\s,]+)\n"      
+    r"([\d\s,]+)\n"                       
+    r"Стоимость\n"                        
+    r"[\d\s,]+"                           
+)
 
-# print("=" * 65)
-# print(f"{'Чек':^65}") 
-# print("=" * 65)
-
-# print(f"Дата: {time}")
-# print(f"Метод оплаты: {payment}")
-
-# print("-" * 65)
-# print(f"{'Продукты:':<52} {'Цены':>10}")
-# print("-" * 65)
-
-# for i, (name, price) in enumerate(zip(clean_names, prices), start=1):
-#     display_name = name[:45] + "..." if len(name) > 48 else name
-#     print(f"{i:2}. {display_name:.<48} {price:>10}")
-
-# print("-" * 65)
-# print(f"{'ИТОГО:':<53} {total}")
-# print("=" * 65)
+for match in item_pattern.finditer(receipt):
+    num = match.group(1)
+    name = match.group(2).replace("[RX]-", "").strip()
+    qty = match.group(3).strip()
+    price = match.group(4).strip()
+    total = match.group(5).strip()
+    
+    print(f"{num}. {name} | {qty} шт x {price} = {total} тг")
